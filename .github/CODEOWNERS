@@ -1,1 +1,120 @@
+import streamlit as st
+from tensorflow.keras.models import load_model
+from tensorflow.keras.preprocessing import image
+import numpy as np
+import tensorflow as tf
+import os
+
+# Paths
+MODEL_PATH = "my_image_classifier"
+DATASET_PATH = "dataset"
+
+# Load model with caching
+@st.cache(allow_output_mutation=True)
+def load_model_cached():
+    return load_model(MODEL_PATH)
+
 * @streamlit/community-cloud
+streamlit run app.py
+my_ai_app/
+├── app.py                  # Streamlit web app (multi-image, grid, top 3 predictions)
+├── my_image_classifier/    # Saved TensorFlow/Keras model
+├── requirements.txt        # Python dependencies
+├── README.md               # Instructions
+└── dataset/
+1223
+4
+5
+5
+streamlit
+tensorflow
+numpy
+matplotlib
+import streamlit as st
+from tensorflow.keras.models import load_model
+from tensorflow.keras.preprocessing import image
+import numpy as np
+import tensorflow as tf
+import os
+
+# Paths
+MODEL_PATH = "my_image_classifier"
+DATASET_PATH = "dataset"
+
+# Load model (cached)
+@st.cache(allow_output_mutation=True)
+def load_model_cached():
+    return load_model(MODEL_PATH)
+
+model = load_model_cached()
+
+# Detect class names dynamically
+class_names = sorted([d for d in os.listdir(DATASET_PATH) if os.path.isdir(os.path.join(DATASET_PATH, d))])
+
+# App title
+st.title("Professional AI Image Classifier")
+st.write("Upload one or more images and see top 3 predictions for each!")
+
+# Multi-image uploader
+uploaded_files = st.file_uploader("Choose image(s)...", type=["jpg", "jpeg", "png"], accept_multiple_files=True)
+
+if uploaded_files:
+    st.write(f"Uploaded {len(uploaded_files)} image(s)")
+    
+    cols = st.columns(3)  # 3 images per row
+    
+    for idx, uploaded_file in enumerate(uploaded_files):
+        # Load and preprocess image
+        img = image.load_img(uploaded_file, target_size=(180, 180))
+        img_array = image.img_to_array(img)
+        img_array = tf.expand_dims(img_array, 0)
+        
+        # Predict
+        predictions = model.predict(img_array)
+        scores = tf.nn.softmax(predictions[0])
+        top_indices = np.argsort(scores)[-3:][::-1]
+        
+        # Display in grid
+        col = cols[idx % 3]
+        with col:
+            st.image(img, use_column_width=True)
+            st.write("Top Predictions:")
+            for i in top_indices:
+                st.write(f"{class_names[i]} : {100 * scores[i]:.2f}%")
+# Professional AI Image Classifier
+
+## Features
+- Supports multiple image uploads
+- Displays images in a neat grid
+- Shows top 3 predictions with confidence
+- Dynamically detects classes from dataset folder
+- Fully deployable on Streamlit Cloud
+
+## How to Run Locally
+1. Install dependencies:
+
+# Professional AI Image Classifier
+
+## Features
+- Supports multiple image uploads
+- Displays images in a neat grid
+- Shows top 3 predictions with confidence
+- Dynamically detects classes from dataset folder
+- Fully deployable on Streamlit Cloud
+
+## How to Run Locally
+1. Install dependencies:
+2. Run the app:
+3. Upload images and see predictions
+
+## How to Deploy Online
+1. Push the folder to GitHub
+2. Go to [Streamlit Cloud](https://share.streamlit.io/)
+3. Click "New App" → Deploy from GitHub → Select repo and branch
+4. Streamlit automatically installs dependencies and launches the app
+git init
+git add .
+git commit -m "Professional AI Image Classifier"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+git push -u origin main
